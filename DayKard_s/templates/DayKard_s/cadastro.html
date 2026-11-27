@@ -218,6 +218,23 @@
                 padding: 35px 20px;
             }
         }
+
+                .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .message.error {
+            background: #ffe5e5;
+            color: #b42318;
+        }
+
+        .message.success {
+            background: #e1f7e9;
+            color: #187a3e;
+        }
     </style>
 </head>
 
@@ -253,6 +270,14 @@
                 <h2>Crie sua conta</h2>
                 <p>Preencha os campos abaixo para começar.</p>
             </header>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
 
             <form method="POST" action="{% url 'cadastro' %}">
                 {% csrf_token %}

@@ -27,21 +27,14 @@ def login_user(request):
         password = request.POST.get("password")
 
         # Verifica as credenciais
-        user = authenticate(
-            request,
-            username=username,
-            password=password
-        )
+        user = authenticate(request,username=username,password=password)
 
         if user is not None:
             login(request, user)
             return redirect("dashboard")
 
         else:
-            messages.error(
-                request,
-                "Nome de usuário ou senha incorretos."
-            )
+            messages.error(request,"Nome de usuário ou senha incorretos.")
 
     # Se for GET, apenas apresenta a página
     return render(request, "DayKard_s/login.html")
@@ -60,11 +53,7 @@ def login_view(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
 
-        user = authenticate(
-            request,
-            username=username,
-            password=password
-        )
+        user = authenticate(request,username=username,password=password)
 
         if user is not None:
             login(request, user)
@@ -84,27 +73,23 @@ def cadastro_user(request):
 
     if request.method == "POST":
 
-        username = request.POST.get("username")
-        email = request.POST.get("email")
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
         password = request.POST.get("password")
         confirm_password = request.POST.get("confirm_password")
 
-        # Verifica se as senhas são iguais
         if password != confirm_password:
             messages.error(request, "As senhas não coincidem.")
             return redirect("cadastro")
 
-        # Verifica se o usuário já existe
-        if User.objects.filter(username=username).exists():
-            messages.error(request, "Nome de usuário já cadastrado.")
+        if User.objects.filter(username__iexact=username).exists():
+            messages.error(request, "Este nome de usuário já está cadastrado.")
             return redirect("cadastro")
 
-        # Verifica se o email já existe
-        if User.objects.filter(email=email).exists():
-            messages.error(request, "E-mail já cadastrado.")
+        if User.objects.filter(email__iexact=email).exists():
+            messages.error(request, "Este e-mail já está cadastrado.")
             return redirect("cadastro")
 
-        # Cria o usuário
         User.objects.create_user(
             username=username,
             email=email,
@@ -112,11 +97,9 @@ def cadastro_user(request):
         )
 
         messages.success(request, "Conta criada com sucesso!")
-
         return redirect("login_user")
 
     return render(request, "DayKard_s/cadastro.html")
-
 
 @login_required
 def dashboard(request):
@@ -242,7 +225,6 @@ def revisar_baralho(request, baralho_id, card_id=None):
         baralho=baralho
     ).order_by("id")
 
-    # Verifica se existem cartões
     if not cards.exists():
         return render(
             request,
@@ -253,7 +235,6 @@ def revisar_baralho(request, baralho_id, card_id=None):
             }
         )
 
-    # Se nenhum cartão foi informado, começa pelo primeiro
     if card_id is None:
         card = cards.first()
 
@@ -264,12 +245,10 @@ def revisar_baralho(request, baralho_id, card_id=None):
             baralho=baralho
         )
 
-    # Procura o próximo cartão
     proximo_card = cards.filter(
         id__gt=card.id
     ).first()
 
-    # Se chegou ao último, volta para o primeiro
     if proximo_card is None:
         proximo_card = cards.first()
 
