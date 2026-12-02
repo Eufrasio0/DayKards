@@ -52,8 +52,10 @@ def login_view(request):
 
         username = request.POST.get('username')
         password = request.POST.get('password')
+        email = request.POST.get('email')
 
         user = authenticate(request,username=username,password=password)
+        
 
         if user is not None:
             login(request, user)
